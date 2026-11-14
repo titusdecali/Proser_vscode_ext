@@ -1,7 +1,8 @@
 /** Turns a folder of chapter `.md` files into a BookModel: files are taken in
- *  lexical (filename) order — the repo convention where the sort *is* the
+ *  VS Code Explorer order ("Chapter 2" before "Chapter 10") — the sort *is* the
  *  reading order — minus a configurable exclude list of reference files. */
 import * as vscode from 'vscode';
+import { compareFileNames } from '../../util/fileOrder';
 import { EXTENSION_ID, MARKDOWN_LANGUAGE_ID, VIEW_TYPE_MARKDOWN_EDITOR } from '../../constants';
 import { BookModel, Chapter, ManuscriptMeta, countWords, parseChapter } from './model';
 import { MANUSCRIPT_META_FILE } from './config';
@@ -164,7 +165,7 @@ export async function gatherChapterFiles(folder: vscode.Uri): Promise<vscode.Uri
       const base = name.replace(/\.md$/i, '').toLowerCase();
       return !exclude.some((ex) => base === ex || base.startsWith(ex));
     })
-    .sort((a, b) => a.localeCompare(b, 'en'))
+    .sort(compareFileNames)
     .map((name) => vscode.Uri.joinPath(folder, name));
 }
 

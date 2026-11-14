@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import { Commands, VIEW_TYPE_MARKDOWN_EDITOR } from '../../constants';
 import { activeMarkdownDoc, gatherChapterFiles, manuscriptFolder } from './compile';
 import { ensureMeta, promptMeta, readMeta } from './config';
+import { compareFileNames } from '../../util/fileOrder';
 
 /** Inserts text at the cursor: raw-editor cursor when a text editor of the doc is
  *  focused; otherwise the Pretty editor's cursor (via its webview); else appends. */
@@ -71,7 +72,7 @@ function nextChapterFilename(activeName: string, names: string[], title: string)
   if (!a) {
     return `${activeName.replace(/\.md$/i, '')}-${slug}.md`; // no number — sort right after it
   }
-  const sorted = [...names].sort((x, y) => x.localeCompare(y, 'en'));
+  const sorted = [...names].sort(compareFileNames);
   const idx = sorted.indexOf(activeName);
   const nextName = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : undefined;
   const b = nextName ? parsePrefix(nextName) : null;

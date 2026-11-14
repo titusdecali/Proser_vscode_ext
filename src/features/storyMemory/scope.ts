@@ -4,6 +4,7 @@
  *  Persisted in `<anchor>/.proser/config.json`. See docs/STORY-MEMORY-SPEC.md §8. */
 import * as vscode from 'vscode';
 import { referenceExcludeSet, titleFromFilename } from '../manuscript/compile';
+import { compareRelPaths } from '../../util/fileOrder';
 
 const CONFIG_DIR = '.proser';
 const CONFIG_FILE = 'config.json';
@@ -190,7 +191,7 @@ export async function resolveCorpus(root: vscode.Uri): Promise<ChapterFile[]> {
       return { uri, file, rel };
     })
     .filter((e) => !relIsReference(e.rel, exclude) && !isNonNarrative(e.rel))
-    .sort((a, b) => a.rel.localeCompare(b.rel, 'en'))
+    .sort((a, b) => compareRelPaths(a.rel, b.rel))
     .map((e, i) => {
       // Guarantee a unique id so distinct files never clobber each other in the
       // chapters Record (sanitized slugs and case-only twins can collide).
@@ -205,7 +206,7 @@ export async function resolveCorpus(root: vscode.Uri): Promise<ChapterFile[]> {
     });
 }
 
-/** Lists every Markdown file under the Story Root in reading (lexical) order, for
+/** Lists every Markdown file under the Story Root in reading (VS Code Explorer) order, for
  *  the Chapters navigator. Like {@link resolveCorpus} it recurses and drops
  *  reference notes (bible/outline/…), but it KEEPS front/back matter so the author
  *  can still open it from the sidebar (the memory engine excludes those from canon;
@@ -245,7 +246,7 @@ export async function listStoryFiles(root: vscode.Uri): Promise<vscode.Uri[]> {
     }
   };
   await walk(root, '', 0);
-  return out.sort((a, b) => a.rel.localeCompare(b.rel, 'en')).map((e) => e.uri);
+  return out.sort((a, b) => compareRelPaths(a.rel, b.rel)).map((e) => e.uri);
 }
 
 /** Token-safe slug for a chapter from its story-root-relative path. Not

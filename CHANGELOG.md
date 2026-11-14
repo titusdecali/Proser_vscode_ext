@@ -2,6 +2,13 @@
 
 All notable changes to Proser are documented here.
 
+## [1.4.57]
+
+### Fixed
+- **Chapters now sort like the VS Code Explorer.** Numbers in file names sort as
+  numbers, so "Chapter 2" comes before "Chapter 10" (issue #2). The Chapters
+  list, book export, new-chapter placement, and Story Memory all use this order.
+
 ## [1.4.56]
 
 ### Added
